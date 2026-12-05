@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 test('desktop WebGL editing, JSON round-trip and guide', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('./');
+  await page.goto('./studio/');
   await expect(page.locator('#count')).toHaveText('23');
   await expect(page.locator('#viewport canvas')).toBeVisible();
   await expect(page.locator('#scene-error')).toBeHidden();
@@ -69,7 +69,7 @@ test('desktop WebGL editing, JSON round-trip and guide', async ({ page }) => {
 
 test('small touch viewport has usable controls and opens samples and AI spec', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await page.goto('./');
+  await page.goto('./studio/');
   await expect(page.locator('#count')).toHaveText('23');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.getByRole('button', { name: '＋ 新規' }).tap();
@@ -94,15 +94,15 @@ test('small touch viewport has usable controls and opens samples and AI spec', a
 
 
 test('project-path hosting serves gallery assets and qualified search, playback and remix work', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./studio/');
   const stylesheet = await page.locator('link[rel="stylesheet"]').getAttribute('href');
   const response = await page.request.get(stylesheet);
   expect(response.headers()['content-type']).toContain('text/css');
   const visibleCards = page.locator('.sample-card:not([hidden])');
-  await expect(visibleCards).toHaveCount(18);
-  await expect(page.locator('#sample-results')).toHaveText('18 件');
+  await expect(visibleCards).toHaveCount(34);
+  await expect(page.locator('#sample-results')).toHaveText('34 件');
   await page.getByRole('button', { name: '生きもの', exact: true }).click();
-  await expect(visibleCards).toHaveCount(7);
+  await expect(visibleCards).toHaveCount(11);
   const search = page.getByRole('searchbox', { name: '作例を検索' });
   await search.fill('ぺんぎん 南極');
   await expect(visibleCards).toHaveCount(1);
@@ -113,10 +113,10 @@ test('project-path hosting serves gallery assets and qualified search, playback 
   await search.fill('灯台');
   await expect(page.locator('#sample-empty')).toBeVisible();
   await page.getByRole('button', { name: '検索をクリア' }).click();
-  await expect(visibleCards).toHaveCount(7);
+  await expect(visibleCards).toHaveCount(11);
 
   await page.getByRole('button', { name: '自然', exact: true }).click();
-  await expect(visibleCards).toHaveCount(3);
+  await expect(visibleCards).toHaveCount(7);
   await visibleCards.filter({ hasText: 'まほうの木' }).click();
   await expect(page.locator('#step-count')).toHaveText('7 / 7 ピース');
   await page.getByRole('button', { name: /自動再生/ }).click();
@@ -134,10 +134,10 @@ test('project-path hosting serves gallery assets and qualified search, playback 
 test('large builds open by layer and new parts can be edited in the real viewport', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('./');
+  await page.goto('./studio/');
   await page.getByRole('checkbox', { name: '大型作品' }).check();
   const visibleCards = page.locator('.sample-card:not([hidden])');
-  await expect(visibleCards).toHaveCount(6);
+  await expect(visibleCards).toHaveCount(21);
   await visibleCards.filter({ hasText: '星見の天文台' }).click();
   await expect(page.locator('#step-count')).toHaveText('236 / 236 ピース');
   await expect(page.getByRole('button', { name: '1段ずつ' })).toHaveAttribute('aria-pressed', 'true');
@@ -172,7 +172,7 @@ test('large builds open by layer and new parts can be edited in the real viewpor
 });
 
 test('gallery preview preserves the draft across return and reload until explicit remix', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./studio/');
   const name = page.locator('#name');
   await expect(page.locator('#count')).toHaveText('23');
   await name.fill('プレビュー前の作品');
@@ -208,7 +208,7 @@ test('a static sample image remains available when WebGL is unavailable', async 
       return getContext.call(this, type, ...args);
     };
   });
-  await page.goto('./');
+  await page.goto('./studio/');
   await page.getByRole('button', { name: /ちいさなドラゴン/ }).click();
   const image = page.getByRole('img', { name: 'ちいさなドラゴンの完成イメージ' });
   await expect(image).toBeVisible();
@@ -250,4 +250,47 @@ test('voyage stays lightweight, evolves a preview and separates layers without e
   await page.locator('#edit').click();
   await expect(page.locator('#count')).toHaveText('23');
   expect(issues).toEqual([]);
+});
+
+
+test('portal, slides and the saved guide can be reopened on the same device', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'nanoStudio', exact:true })).toBeVisible();
+  await page.getByRole('link',{name:'ガイド',exact:true}).click();
+  await page.getByRole('button',{name:'保存と再開',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'続きを、別のPCで。'})).toBeVisible();
+  await page.getByRole('link',{name:'遊ぶ',exact:true}).click();
+  await page.locator('#sample-tier').selectOption('400-599');
+  await expect(page.locator('.sample-card:not([hidden])')).toHaveCount(4);
+  await page.getByRole('button',{name:/潮待ちの海上城/}).click();
+  await expect(page.locator('#count')).toHaveText('498');
+  await page.locator('#prev').click();
+  const progress = await page.locator('#step-count').textContent();
+  await page.locator('#save-work').click();
+  await page.getByRole('link',{name:'マイ作品',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'潮待ちの海上城'})).toBeVisible();
+  await page.getByRole('link',{name:'続きを開く'}).click();
+  await expect(page.locator('#step-count')).toHaveText(progress);
+});
+
+test('two separate browsers resume the same work through the published sync service', async ({ page, browser }) => {
+  test.skip(!process.env.NANOSTUDIO_VERIFY_SYNC,'Requires the real sync service');
+  await page.goto('./studio/?exhibit=tree');
+  await expect(page.locator('#count')).toHaveText('7');
+  await page.locator('#prev').click();
+  await page.locator('#save-work').click();
+  await page.goto('./works/');
+  await page.getByRole('button',{name:'同期キーを作る'}).click();
+  await expect(page.getByRole('status')).toContainText('クラウドで同期しました');
+  const code=await page.getByRole('textbox',{name:'同期キー',exact:true}).inputValue();
+  const second=await browser.newContext();
+  try {
+    const other=await second.newPage();
+    await other.goto(new URL('works/', page.url().replace(/works\/$/,'' )).href);
+    await other.getByLabel('既存キー').fill(code);
+    await other.getByRole('button',{name:'接続',exact:true}).click();
+    await expect(other.getByRole('status')).toContainText('クラウドで同期しました');
+    await other.getByRole('link',{name:'続きを開く'}).click();
+    await expect(other.locator('#step-count')).toHaveText('6 / 7 ピース');
+  } finally { await second.close(); }
 });

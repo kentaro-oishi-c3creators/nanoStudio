@@ -15,6 +15,7 @@ export default function Studio() {
       <div className="file-actions">
         <button id="new" type="button">＋ 新規</button>
         <button id="import" type="button">読込</button>
+        <button id="save-work" type="button">マイ作品に保存</button>
         <button id="export" type="button" className="primary">↓ JSON保存</button>
       </div>
     </div>
@@ -111,6 +112,12 @@ export default function Studio() {
           <button type="button" id="clear-search" aria-label="検索をクリア">×</button>
         </div>
         <label className="large-filter"><input type="checkbox" id="sample-large" /> 大型作品</label>
+        <label className="large-filter">ピース数 <select id="sample-tier">
+          <option value="">すべて</option><option value="0-79">80未満</option>
+          <option value="80-149">100前後</option><option value="150-249">200前後</option>
+          <option value="250-399">300前後</option><option value="400-599">500前後</option>
+          <option value="600-2000">600以上</option>
+        </select></label>
         <p className="sample-results" id="sample-results" role="status"></p>
       </div>
       <p className="sample-empty" id="sample-empty" hidden>見つかりませんでした。キーワードやカテゴリを変えてみてね。</p>

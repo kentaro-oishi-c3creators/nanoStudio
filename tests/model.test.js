@@ -74,8 +74,8 @@ test('every gallery card has matching JSON, a preview and a category', () => {
 test('gallery matches category and every keyword across kana and width variants', () => {
   assert.deepEqual(searchSamples('ﾍﾟﾝｷﾞﾝ 南極', 'creatures').map(sample => sample.id), ['penguin']);
   assert.deepEqual(searchSamples('とうだい', 'machines'), []);
-  assert.equal(searchSamples('', 'nature').length, 3);
-  assert.equal(searchSamples('', '', true).length, 6);
+  assert.equal(searchSamples('', 'nature').length, 7);
+  assert.equal(searchSamples('', '', true).length, 21);
 });
 
 
@@ -90,4 +90,12 @@ test('layer navigation preserves the original order of guide steps', () => {
   const steps = [brick('a', [0, 0, 0]), brick('b', [1, 0, 0]), brick('top', [1, 0, 1]), brick('base', [2, 0, 0])];
   assert.deepEqual(layerStops(steps), [0, 2, 3, 4]);
   assert.deepEqual(layerStops([]), [0]);
+});
+
+test('every category has a distinct curated work at all four target sizes', () => {
+  for (const category of Object.keys(categories)) {
+    for (const tier of ['80-149', '150-249', '250-399', '400-599']) {
+      assert.equal(searchSamples('', category, false, tier).filter(work => work.curated).length, 1);
+    }
+  }
 });

@@ -19,5 +19,5 @@ export default function Challenge() {
   const card = seed === null ? null : challenge(seed);
   return <section className="challenge"><div><h2>お題くじ</h2><p aria-live="polite">{card?.text ?? '使う色とピース数を決めて、いつもの作例を変身させよう。'}</p></div>
     <button onClick={draw}>{card ? 'もう一度引く' : 'お題を引く'}</button>
-    {card && <a href={assetBase+'?exhibit='+card.sample.id+'&seed='+seed}>このお題で遊ぶ →</a>}</section>;
+    {card && <a href={assetBase+'studio/?exhibit='+card.sample.id+'&seed='+seed}>このお題で遊ぶ →</a>}</section>;
 }

@@ -20,7 +20,7 @@ try {
     }
     const click = selector => page.locator(selector).evaluate(button=>button.click());
     await measure('openMs',async()=>{
-      await page.goto(process.env.NANOSTUDIO_TEST_URL+'?exhibit='+id);
+      await page.goto(process.env.NANOSTUDIO_TEST_URL+'studio/?exhibit='+id);
       await page.waitForFunction(n=>document.querySelector('#count')?.textContent===String(n),total);
       if (await page.locator('#scene-error').isVisible()) throw Error('WebGL unavailable');
     });

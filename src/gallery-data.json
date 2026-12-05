@@ -149,6 +149,150 @@
       "category": "creatures",
       "keywords": "くじら 鯨 進化 星 空 whale 大作",
       "pieces": 2000
+    },
+    {
+      "id": "ember-owl",
+      "name": "琥珀のフクロウ",
+      "description": "丸い羽根と金色の目",
+      "category": "creatures",
+      "keywords": "琥珀のフクロウ 丸い羽根と金色の目",
+      "pieces": 97,
+      "curated": true
+    },
+    {
+      "id": "reef-crab",
+      "name": "赤珊瑚のカニ",
+      "description": "大きなハサミが二つ",
+      "category": "creatures",
+      "keywords": "赤珊瑚のカニ 大きなハサミが二つ",
+      "pieces": 193,
+      "curated": true
+    },
+    {
+      "id": "chameleon",
+      "name": "虹尾のカメレオン",
+      "description": "巻いた尾と木の枝",
+      "category": "creatures",
+      "keywords": "虹尾のカメレオン 巻いた尾と木の枝",
+      "pieces": 302,
+      "curated": true
+    },
+    {
+      "id": "rose-manta",
+      "name": "夕映えマンタ",
+      "description": "海底の砂の上に広い翼",
+      "category": "creatures",
+      "keywords": "夕映えマンタ 海底の砂の上に広い翼",
+      "pieces": 501,
+      "curated": true
+    },
+    {
+      "id": "snow-sled",
+      "name": "郵便スノーモービル",
+      "description": "雪原から便りを届ける",
+      "category": "machines",
+      "keywords": "郵便スノーモービル 雪原から便りを届ける",
+      "pieces": 104,
+      "curated": true
+    },
+    {
+      "id": "moon-drill",
+      "name": "月面ドリル車",
+      "description": "金色のボディと探査ドリル",
+      "category": "machines",
+      "keywords": "月面ドリル車 金色のボディと探査ドリル",
+      "pieces": 192,
+      "curated": true
+    },
+    {
+      "id": "red-tram",
+      "name": "夕焼けの路面電車",
+      "description": "車窓が並ぶレトロな電車",
+      "category": "machines",
+      "keywords": "夕焼けの路面電車 車窓が並ぶレトロな電車",
+      "pieces": 299,
+      "curated": true
+    },
+    {
+      "id": "wind-glider",
+      "name": "入道雲の双胴飛行艇",
+      "description": "二つの船体と群青の翼",
+      "category": "machines",
+      "keywords": "入道雲の双胴飛行艇 二つの船体と群青の翼",
+      "pieces": 494,
+      "curated": true
+    },
+    {
+      "id": "tea-stall",
+      "name": "山道のお茶屋",
+      "description": "深緑の屋根と赤いのれん",
+      "category": "buildings",
+      "keywords": "山道のお茶屋 深緑の屋根と赤いのれん",
+      "pieces": 104,
+      "curated": true
+    },
+    {
+      "id": "clock-gate",
+      "name": "街角の時計門",
+      "description": "門を飾る大きな文字盤",
+      "category": "buildings",
+      "keywords": "街角の時計門 門を飾る大きな文字盤",
+      "pieces": 197,
+      "curated": true
+    },
+    {
+      "id": "glass-library",
+      "name": "雨のガラス書庫",
+      "description": "青い窓を囲む階段状の屋根",
+      "category": "buildings",
+      "keywords": "雨のガラス書庫 青い窓を囲む階段状の屋根",
+      "pieces": 300,
+      "curated": true
+    },
+    {
+      "id": "harbor-castle",
+      "name": "潮待ちの海上城",
+      "description": "四隅の塔に灯がともる",
+      "category": "buildings",
+      "keywords": "潮待ちの海上城 四隅の塔に灯がともる",
+      "pieces": 498,
+      "curated": true
+    },
+    {
+      "id": "dune-oasis",
+      "name": "砂丘のオアシス",
+      "description": "砂に囲まれた小さな泉",
+      "category": "nature",
+      "keywords": "砂丘のオアシス 砂に囲まれた小さな泉",
+      "pieces": 100,
+      "curated": true
+    },
+    {
+      "id": "crystal-cave",
+      "name": "青い水晶の洞",
+      "description": "三つの水晶が折り重なる",
+      "category": "nature",
+      "keywords": "青い水晶の洞 三つの水晶が折り重なる",
+      "pieces": 198,
+      "curated": true
+    },
+    {
+      "id": "maple-falls",
+      "name": "紅葉谷の滝",
+      "description": "岩肌を流れる青い水筋",
+      "category": "nature",
+      "keywords": "紅葉谷の滝 岩肌を流れる青い水筋",
+      "pieces": 279,
+      "curated": true
+    },
+    {
+      "id": "aurora-range",
+      "name": "極光の氷山群",
+      "description": "凍った湾と三つの峰",
+      "category": "nature",
+      "keywords": "極光の氷山群 凍った湾と三つの峰",
+      "pieces": 518,
+      "curated": true
     }
   ]
 }

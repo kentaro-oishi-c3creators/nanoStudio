@@ -359,6 +359,19 @@ export function createScene(container, { onPick, onHover, hoverEnabled }) {
   frame();
   return {
     show, preview, frame,
+    capture() {
+      render();
+      const image = document.createElement('canvas');
+      image.width = 240;
+      image.height = 132;
+      const context = image.getContext('2d');
+      context.fillStyle = '#e7efe0';
+      context.fillRect(0, 0, image.width, image.height);
+      const scale = Math.min(image.width / canvas.width, image.height / canvas.height);
+      const width = canvas.width * scale, height = canvas.height * scale;
+      context.drawImage(canvas, (image.width-width)/2, (image.height-height)/2, width, height);
+      return image.toDataURL('image/webp', .66);
+    },
     dispose() {
       cancelAnimationFrame(animationFrame);
       clearTimeout(motionTimer);

@@ -7,9 +7,11 @@ function normalize(text) {
     .replace(/[ァ-ヶ]/g, character => String.fromCharCode(character.charCodeAt(0) - 96));
 }
 
-export function searchSamples(query, category = '', largeOnly = false) {
+export function searchSamples(query, category = '', largeOnly = false, tier = '') {
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const [min, max] = tier.split('-').map(Number);
   return records.filter(record => {
+    if (tier && (record.pieces < min || record.pieces > max)) return false;
     if (category && record.category !== category) return false;
     if (largeOnly && record.pieces < 100) return false;
     const index = normalize([record.name, record.description, categories[record.category], record.keywords].join(' '));
@@ -17,8 +19,8 @@ export function searchSamples(query, category = '', largeOnly = false) {
   });
 }
 
-export function buildGallery({ list, filters, search, clear, status, empty, large, open, assetBase }) {
-  let category = '';
+export function buildGallery({ list, filters, search, clear, status, empty, large, tier, initialCategory, open, assetBase }) {
+  let category = initialCategory && Object.hasOwn(categories,initialCategory) ? initialCategory : '';
   let selection;
   const buttons = new Map();
   const cards = new Map();
@@ -72,7 +74,7 @@ export function buildGallery({ list, filters, search, clear, status, empty, larg
   }
 
   function refresh() {
-    const visible = new Set(searchSamples(search.value, category, large.checked).map(record => record.id));
+    const visible = new Set(searchSamples(search.value, category, large.checked, tier.value).map(record => record.id));
     for (const [id, button] of buttons) button.setAttribute('aria-pressed', id === category);
     for (const [id, card] of cards) {
       card.hidden = !visible.has(id);
@@ -85,6 +87,7 @@ export function buildGallery({ list, filters, search, clear, status, empty, larg
 
   search.oninput = refresh;
   large.onchange = refresh;
+  tier.onchange = refresh;
   clear.onclick = () => {
     search.value = '';
     refresh();

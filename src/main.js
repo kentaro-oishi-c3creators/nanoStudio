@@ -1,3 +1,4 @@
+import { readLibrary, saveWork, snapshot, syncLibrary, currentSyncCode } from './library.js';
 import { assetBase } from './asset-base.js';
 import { buildGuide, canPlace, emptyModel, inspect, inventory, layerStops, maxBlocks, partGroup, partGroups, partLabel, parts, readModel } from './model.js';
 import { createScene } from './scene.js';
@@ -36,6 +37,8 @@ export function mountStudio() {
   let step = 0;
   let sampleId;
   let preview;
+  let activeWork;
+  let syncTimer;
   const shownModel = () => preview?.model ?? model;
   let spread = 0;
   let pickerSource;
@@ -62,20 +65,36 @@ export function mountStudio() {
 
   function save() {
     try {
-      localStorage.setItem(savedKey, JSON.stringify({ ...model, sampleId }));
+      localStorage.setItem(savedKey, JSON.stringify({ ...model, sampleId, workId: activeWork, mode, step, granularity }));
+      if (activeWork && !preview) persistWork(activeWork);
     } catch {
       storageAvailable = false;
     }
   }
 
+  function scheduleSync() {
+    clearTimeout(syncTimer);
+    if (currentSyncCode()) {
+      syncTimer = setTimeout(() => syncLibrary().catch(() => announce('端末に保存しました。マイ作品から同期を再試行できます。')), 300);
+    }
+  }
+
+  function persistWork(id, thumbnail) {
+    const shown = shownModel();
+    saveWork({ id, ...snapshot(shown, preview?.id ?? sampleId, mode, step, granularity),
+      ...(thumbnail ? { thumbnail } : {}) });
+    scheduleSync();
+  }
+
   function commit(next, message = '', { frame = false, sample } = {}) {
     stopPlayback();
     request++;
-    past.push({ model, sampleId });
+    past.push({ model, sampleId, activeWork });
     if (past.length > 35) past.shift();
     future.length = 0;
     model = next;
     sampleId = sample;
+    if (frame) activeWork = undefined;
     save();
     refresh();
     if (frame) scene?.frame(model.blocks);
@@ -86,8 +105,8 @@ export function mountStudio() {
     if (preview || !from.length) return;
     stopPlayback();
     request++;
-    to.push({ model, sampleId });
-    ({ model, sampleId } = from.pop());
+    to.push({ model, sampleId, activeWork });
+    ({ model, sampleId, activeWork } = from.pop());
     selected = null;
     step = Math.min(step, model.blocks.length);
     save();
@@ -107,6 +126,7 @@ export function mountStudio() {
     if (next === 'guide') granularity = shownModel().blocks.length >= 100 ? 'layer' : 'piece';
     refresh();
     if (leavingPreview) scene?.frame(model.blocks);
+    if (activeWork && !preview) save();
     announce(leavingPreview ? '自分の作品に戻ったよ。' : next === 'guide' ? '「次へ」で組み立てを始めよう。' : '');
   }
 
@@ -240,6 +260,7 @@ export function mountStudio() {
     stopPlayback();
     granularity = value;
     showStep(step);
+    if (activeWork && !preview) save();
   }
 
   function nextStop(direction) {
@@ -274,6 +295,7 @@ export function mountStudio() {
     if (complete && previous !== step) announce('完成！ この作品をアレンジして遊べます。');
     if (complete) stopPlayback();
     showScene(granularity === 'piece' && step === previous + 1);
+    if (step !== previous && activeWork && !preview) save();
   }
 
   function stopPlayback() {
@@ -379,6 +401,8 @@ export function mountStudio() {
     status: $('sample-results'),
     empty: $('sample-empty'),
     large: $('sample-large'),
+    tier: $('sample-tier'),
+    initialCategory: new URLSearchParams(location.search).get('category'),
     assetBase,
     open: openSample,
   });
@@ -604,6 +628,17 @@ export function mountStudio() {
       $('dialog-help').textContent = error.message;
     }
   };
+  $('save-work').onclick = () => {
+    const id = (!preview && activeWork) || crypto.randomUUID();
+    try {
+      persistWork(id, $('scene-error').hidden ? scene?.capture() : undefined);
+      if (!preview) {
+        activeWork = id;
+        localStorage.setItem(savedKey, JSON.stringify({ ...model, sampleId, workId:id, mode, step, granularity }));
+      }
+      announce('マイ作品に保存しました。');
+    } catch { announce('端末に保存できませんでした。JSON保存が使えます。'); }
+  };
   $('export').onclick = () => {
     const exported = { ...shownModel(), buildOrder: latestGuide.steps.map(block => block.id) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(exported, null, 2) + '\n'], { type: 'application/json' }));
@@ -622,6 +657,12 @@ export function mountStudio() {
         const input = JSON.parse(cached);
         model = readModel(input);
         sampleId = input.sampleId;
+        activeWork = input.workId;
+        if (input.workId && input.mode === 'guide') {
+          mode = 'guide';
+          step = Number.isInteger(input.step) ? Math.max(0, Math.min(input.step, model.blocks.length)) : 0;
+          granularity = input.granularity === 'layer' ? 'layer' : 'piece';
+        }
       }
     } catch {
       announce('以前の作品を復元できませんでした。');
@@ -640,9 +681,21 @@ export function mountStudio() {
         }
       }
     }
+    const params = new URLSearchParams(location.search);
+    const workId = params.get('work');
+    if (workId && version === request) {
+      const work = readLibrary().find(item => item.id === workId);
+      if (work) {
+        model = readModel(work.model);
+        activeWork = work.id;
+        sampleId = work.sample;
+        mode = work.mode === 'guide' ? 'guide' : 'edit';
+        step = Number.isInteger(work.step) ? Math.max(0, Math.min(work.step, model.blocks.length)) : 0;
+        granularity = work.granularity === 'layer' ? 'layer' : 'piece';
+      } else announce('この端末のマイ作品に見つかりませんでした。');
+    }
     refresh();
     scene?.frame(model.blocks);
-    const params = new URLSearchParams(location.search);
     const exhibit = params.get('exhibit');
     if (params.has('seed') && /^\d{1,10}$/.test(params.get('seed'))) {
       const card = challenge(Number(params.get('seed')));
@@ -661,6 +714,7 @@ export function mountStudio() {
     stopPlayback();
     request++;
     importRequest++;
+    clearTimeout(syncTimer);
     events.abort();
     scene?.dispose();
     for (const id of ['samples', 'sample-filters', 'parts', 'part-groups', 'colors', 'moves']) $(id).replaceChildren();
