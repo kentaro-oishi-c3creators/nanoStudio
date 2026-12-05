@@ -1,7 +1,8 @@
 import { assetBase } from './asset-base.js';
 import { buildGuide, canPlace, emptyModel, inspect, inventory, layerStops, maxBlocks, partGroup, partGroups, partLabel, parts, readModel } from './model.js';
 import { createScene } from './scene.js';
-import { buildGallery } from './gallery.js';
+import { whales, challenge } from './voyage.js';
+import { records, buildGallery } from './gallery.js';
 
 export function mountStudio() {
   const $ = id => document.getElementById(id);
@@ -36,6 +37,8 @@ export function mountStudio() {
   let sampleId;
   let preview;
   const shownModel = () => preview?.model ?? model;
+  let spread = 0;
+  let pickerSource;
   let scene;
   let ready = false;
   let importRequest = 0;
@@ -113,7 +116,7 @@ export function mountStudio() {
 
   function showScene(animate = false) {
     if (mode === 'guide') {
-      scene?.show(latestGuide.steps.slice(0, step), latestGuide.steps[step - 1]?.id, animate);
+      scene?.show(latestGuide.steps.slice(0, step), latestGuide.steps[step - 1]?.id, animate, spread);
     } else {
       scene?.show(model.blocks, activeBlock()?.id);
     }
@@ -149,9 +152,25 @@ export function mountStudio() {
     document.querySelectorAll('.camera button').forEach(control => { control.disabled = unavailable; });
   }
 
+  function fillPicker() {
+    $('block-picker').replaceChildren(new Option('ピースを選ぶ', ''),
+      ...model.blocks.map(value => new Option(`${partLabel(value.type)} · ${value.position.join(', ')} · ${value.color}`, value.id)));
+    $('block-picker').value = activeBlock()?.id ?? '';
+    pickerSource = model.blocks;
+  }
+  document.querySelector('.coordinates').ontoggle = () => {
+    if (document.querySelector('.coordinates').open && pickerSource !== model.blocks) fillPicker();
+  };
+
   function refresh() {
     const shown = shownModel();
     latestGuide = buildGuide(shown);
+    if (mode === 'edit') resetSpread();
+    const stage = whales.findIndex(record => record.id === preview?.id);
+    $('evolution').hidden = stage < 0;
+    $('evo-prev').disabled = stage <= 0;
+    $('evo-next').disabled = stage < 0 || stage >= whales.length - 1;
+    $('explode-control').hidden = !$('scene-error').hidden;
     const inside = mode === 'edit';
     const block = activeBlock();
     const issues = inspect(shown.blocks);
@@ -178,8 +197,7 @@ export function mountStudio() {
     $('tool-hint').textContent = hints[tool];
     $('selection').hidden = !block;
     if (block) $('selection-coordinates').textContent = `X ${block.position[0]} · Y ${block.position[1]} · 高さ ${block.position[2]}`;
-    $('block-picker').replaceChildren(new Option('ピースを選ぶ', ''),
-      ...model.blocks.map(value => new Option(`${partLabel(value.type)} · ${value.position.join(', ')} · ${value.color}`, value.id)));
+    if (inside && pickerSource !== model.blocks && document.querySelector('.coordinates').open) fillPicker();
     $('block-picker').value = block?.id ?? '';
     refreshChoices();
 
@@ -198,6 +216,25 @@ export function mountStudio() {
     if (!inside) showStep(step);
     else showScene();
   }
+
+  function resetSpread() {
+    spread = 0;
+    $('spread').value = 0;
+    $('spread-value').textContent = '0%';
+  }
+  $('spread').oninput = event => {
+    stopPlayback();
+    spread = Number(event.target.value) / 100;
+    $('spread-value').textContent = event.target.value + '%';
+    showScene();
+  };
+  function evolve(direction) {
+    const index = whales.findIndex(record => record.id === preview?.id);
+    const next = whales[index + direction];
+    if (next) openSample(next.id);
+  }
+  $('evo-prev').onclick = () => evolve(-1);
+  $('evo-next').onclick = () => evolve(1);
 
   function changeGranularity(value) {
     stopPlayback();
@@ -343,28 +380,33 @@ export function mountStudio() {
     empty: $('sample-empty'),
     large: $('sample-large'),
     assetBase,
-    async open(id) {
-      const version = ++request;
-      stopPlayback();
-      try {
-        const next = await getSample(id);
-        if (version !== request) return;
-        stopPlayback();
-        preview = { model: next, id };
-        mode = 'guide';
-        selected = null;
-        step = next.blocks.length;
-        granularity = next.blocks.length >= 100 ? 'layer' : 'piece';
-        refresh();
-        scene?.frame(next.blocks);
-        announce('作例をプレビュー中。元の作品は変わりません。');
-        $('guide').focus({ preventScroll: true });
-        document.querySelector('.intro').scrollIntoView({ block: 'start' });
-      } catch (error) {
-        if (version === request) announce(error.message);
-      }
-    },
+    open: openSample,
   });
+  async function openSample(id) {
+    const version = ++request;
+    stopPlayback();
+    try {
+      const next = await getSample(id);
+      if (version !== request) return;
+      stopPlayback();
+      resetSpread();
+      preview = { model: next, id };
+      mode = 'guide';
+      selected = null;
+      step = next.blocks.length;
+      granularity = next.blocks.length >= 100 ? 'layer' : 'piece';
+      refresh();
+      scene?.frame(next.blocks);
+      if (id.startsWith('whale-') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        $('viewport').animate([{opacity:.25, transform:'scale(.96)'},{opacity:1, transform:'scale(1)'}], {duration:400});
+      }
+      announce('作例をプレビュー中。元の作品は変わりません。');
+      $('guide').focus({ preventScroll: true });
+      document.querySelector('.intro').scrollIntoView({ block: 'start' });
+    } catch (error) {
+      if (version === request) announce(error.message);
+    }
+  }
 
   for (const [key, label] of Object.entries(partGroups)) {
     const option = button(label, () => {
@@ -409,6 +451,7 @@ export function mountStudio() {
 
   try {
     scene = createScene($('viewport'), {
+      hoverEnabled: () => mode === 'edit' && tool === 'add',
       onPick({ block, position }) {
         if (mode !== 'edit') return;
         if (tool === 'add') add(position);
@@ -599,6 +642,16 @@ export function mountStudio() {
     }
     refresh();
     scene?.frame(model.blocks);
+    const params = new URLSearchParams(location.search);
+    const exhibit = params.get('exhibit');
+    if (params.has('seed') && /^\d{1,10}$/.test(params.get('seed'))) {
+      const card = challenge(Number(params.get('seed')));
+      if (card.sample.id === exhibit) {
+        $('challenge-note').textContent = card.text;
+        $('challenge-note').hidden = false;
+      }
+    }
+    if (version === request && records.some(record => record.id === exhibit)) await openSample(exhibit);
   }
 
   refresh();

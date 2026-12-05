@@ -125,6 +125,30 @@
       "category": "buildings",
       "keywords": "しんかい かいてい たんさ 海底 海 基地 大型 deep sea",
       "pieces": 193
+    },
+    {
+      "id": "whale-calf",
+      "name": "星渡りクジラ・旅立ち",
+      "description": "背中に小さな赤い観測塔",
+      "category": "creatures",
+      "keywords": "くじら 鯨 進化 星 空 whale 大作",
+      "pieces": 245
+    },
+    {
+      "id": "whale-voyager",
+      "name": "星渡りクジラ・天文航海士",
+      "description": "星をたどる双塔の航海士",
+      "category": "creatures",
+      "keywords": "くじら 鯨 進化 星 空 whale 大作",
+      "pieces": 800
+    },
+    {
+      "id": "whale-aurora",
+      "name": "星渡りクジラ・星都の守り手",
+      "description": "星の街を運ぶ空の巨鯨",
+      "category": "creatures",
+      "keywords": "くじら 鯨 進化 星 空 whale 大作",
+      "pieces": 2000
     }
   ]
 }

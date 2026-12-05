@@ -8,7 +8,7 @@ const layer = 0.68;
 const faceHeight = 0.63;
 const viewDirection = new THREE.Vector3(8, 7, 11).normalize();
 
-export function createScene(container, { onPick, onHover }) {
+export function createScene(container, { onPick, onHover, hoverEnabled }) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -69,6 +69,9 @@ export function createScene(container, { onPick, onHover }) {
   let animationFrame;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  let simplified = false;
+  let displayedSpread = 0;
+  let spreadOffset = 0;
   function blockBody(width, depth, profile) {
     const inset = .027;
     if (profile === 'slope') {
@@ -97,27 +100,33 @@ export function createScene(container, { onPick, onHover }) {
       footprint.quadraticCurveTo(inset, back, inset, back - radius);
       footprint.lineTo(inset, inset + radius);
       footprint.quadraticCurveTo(inset, inset, inset + radius, inset);
-      const body = new THREE.ExtrudeGeometry(footprint, { depth: faceHeight, bevelEnabled: false, curveSegments: 12 });
+      const body = new THREE.ExtrudeGeometry(footprint, { depth: faceHeight, bevelEnabled: false, curveSegments: simplified ? 3 : 12 });
       body.rotateX(Math.PI / 2).translate(0, faceHeight + .018, 0);
       return body;
+    }
+    if (simplified) {
+      const box = new THREE.BoxGeometry(width - 2 * inset, faceHeight, depth - 2 * inset);
+      const body = box.toNonIndexed();
+      box.dispose();
+      return body.translate(width / 2, faceHeight / 2 + .018, depth / 2);
     }
     return new RoundedBoxGeometry(width - 2 * inset, faceHeight, depth - 2 * inset, 2, .065)
       .translate(width / 2, faceHeight / 2 + .018, depth / 2);
   }
 
-  function geometry({ type, rotation }) {
+  function geometry({ type, rotation }, cameraMoving = false) {
     const profile = partGroup(type);
     // Only slopes have a front and back. Symmetric profiles can share a mesh at the same dimensions.
     const directional = profile === 'slope';
     const { width, depth } = parts[type];
     const [w, d] = directional ? [width, depth] : dimensions({ type, rotation });
-    const key = directional ? `${type}/${rotation}` : `${profile}/${w}x${d}`;
+    const key = (cameraMoving ? "orbit/" : "") + (simplified ? "low/" : "full/") + (directional ? `${type}/${rotation}` : `${profile}/${w}x${d}`);
     if (geometryCache.has(key)) return geometryCache.get(key);
     const shapes = [blockBody(w, d, profile)];
-    if (profile !== 'tile') {
+    if (profile !== 'tile' && !cameraMoving) {
       for (let x = 0; x < w; x++) {
         for (let y = directional ? d - 1 : 0; y < d; y++) {
-          const stud = new THREE.CylinderGeometry(.238, .255, .128, 20);
+          const stud = new THREE.CylinderGeometry(.238, .255, .128, simplified ? 8 : 20);
           stud.translate(x + .5, faceHeight + .075, y + .5);
           shapes.push(stud.toNonIndexed());
           stud.dispose();
@@ -165,8 +174,9 @@ export function createScene(container, { onPick, onHover }) {
     const extent = bounds.getSize(new THREE.Vector3()).length();
     size = Math.max(10.8, extent * 1.55);
     controls.target.copy(center);
-    camera.position.copy(center).addScaledVector(viewDirection, 160);
-    camera.zoom = 1;
+    controls.target.y += spreadOffset;
+    camera.position.copy(controls.target).addScaledVector(viewDirection, 160);
+    camera.zoom = 1 / (1 + displayedSpread * .5);
     controls.update();
     const boardSize = Math.max(14, Math.ceil(Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z)) + 6);
     const originX = Math.floor(center.x - boardSize / 2);
@@ -193,13 +203,41 @@ export function createScene(container, { onPick, onHover }) {
     resize();
   }
 
-  function show(blocks, highlight, animate) {
+  const pool = new Map();
+  let motionTimer;
+  function settleCamera() {
+    for (const [shape, mesh] of pool) mesh.geometry = shape;
+    render();
+  }
+  function movingCamera() {
+    if (!simplified) return;
+    for (const mesh of pool.values()) {
+      if (mesh.count) mesh.geometry = geometry(mesh.userData.blocks[0], true);
+    }
+    clearTimeout(motionTimer);
+    motionTimer = setTimeout(settleCamera, 180);
+  }
+  function show(blocks, highlight, animate, spread = 0) {
+    clearTimeout(motionTimer);
+    if (simplified !== (blocks.length >= 600)) {
+      simplified = blocks.length >= 600;
+      renderer.shadowMap.enabled = !simplified;
+      renderer.setPixelRatio(simplified ? 1 : Math.min(devicePixelRatio, 2));
+    }
+    const tallest = spread ? blocks.reduce((height, block) => Math.max(height, block.position[2]), 0) : 0;
+    const nextOffset = spread * tallest * layer * .75;
+    if (spread !== displayedSpread || nextOffset !== spreadOffset) {
+      controls.target.y += nextOffset - spreadOffset;
+      camera.position.y += nextOffset - spreadOffset;
+      camera.zoom *= (1 + displayedSpread * .5) / (1 + spread * .5);
+      camera.updateProjectionMatrix();
+      displayedSpread = spread;
+      spreadOffset = nextOffset;
+    }
+    const stepHeight = layer * (1 + spread * 1.5);
     cancelAnimationFrame(animationFrame);
     let moving;
-    for (const mesh of [...bricks.children]) {
-      bricks.remove(mesh);
-      mesh.dispose();
-    }
+    for (const mesh of pool.values()) mesh.count = 0;
     const batches = new Map();
     for (const block of blocks) {
       const shape = geometry(block);
@@ -207,24 +245,34 @@ export function createScene(container, { onPick, onHover }) {
       batches.get(shape).push(block);
     }
     for (const [shape, members] of batches) {
-      const mesh = new THREE.InstancedMesh(shape, brickMaterial, members.length);
+      let mesh = pool.get(shape);
+      if (!mesh || mesh.instanceMatrix.count < members.length) {
+        if (mesh) { bricks.remove(mesh); mesh.dispose(); }
+        mesh = new THREE.InstancedMesh(shape, brickMaterial, 2 ** Math.ceil(Math.log2(members.length)));
+        pool.set(shape, mesh);
+        bricks.add(mesh);
+      }
+      mesh.geometry = shape;
+      mesh.count = members.length;
       mesh.userData.blocks = members;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       members.forEach((block, index) => {
         const [x, y, z] = block.position;
-        mesh.setMatrixAt(index, matrix.makeTranslation(x, z * layer, y));
+        mesh.setMatrixAt(index, matrix.makeTranslation(x, z * stepHeight, y));
         mesh.setColorAt(index, new THREE.Color(block.color));
         if (block.id === highlight && animate && !reducedMotion.matches) moving = { mesh, index };
       });
-      bricks.add(mesh);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingSphere();
     }
     const activeHighlight = blocks.find(block => block.id === highlight);
     outline.visible = Boolean(activeHighlight);
     if (activeHighlight) {
       const [x, y, z] = activeHighlight.position;
       const [w, d] = dimensions(activeHighlight);
-      outline.position.set(x + w / 2, z * layer + .39, y + d / 2);
+      outline.position.set(x + w / 2, z * stepHeight + .39, y + d / 2);
       outline.scale.set(w + .03, .79, d + .03);
     }
     ghost.visible = false;
@@ -233,7 +281,7 @@ export function createScene(container, { onPick, onHover }) {
       return;
     }
     const [x, y, z] = activeHighlight.position;
-    const base = z * layer;
+    const base = z * stepHeight;
     const start = performance.now();
     const { mesh, index } = moving;
     function drop(now) {
@@ -288,7 +336,7 @@ export function createScene(container, { onPick, onHover }) {
   });
   canvas.addEventListener('pointermove', event => {
     if (drag?.id === event.pointerId && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 5) drag.moved = true;
-    if (!drag && event.pointerType !== 'touch') onHover(pick(event));
+    if (!drag && hoverEnabled() && event.pointerType !== 'touch') onHover(pick(event));
   });
   canvas.addEventListener('pointerup', event => {
     if (drag?.id !== event.pointerId) return;
@@ -297,7 +345,7 @@ export function createScene(container, { onPick, onHover }) {
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('pointerleave', () => { preview(null); });
-  controls.addEventListener('change', render);
+  controls.addEventListener('change', () => { movingCamera(); render(); });
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   canvas.addEventListener('webglcontextlost', event => {
@@ -313,6 +361,7 @@ export function createScene(container, { onPick, onHover }) {
     show, preview, frame,
     dispose() {
       cancelAnimationFrame(animationFrame);
+      clearTimeout(motionTimer);
       observer.disconnect();
       controls.dispose();
       for (const mesh of bricks.children) mesh.dispose();

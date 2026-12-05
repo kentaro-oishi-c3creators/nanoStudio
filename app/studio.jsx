@@ -20,6 +20,8 @@ export default function Studio() {
     </div>
   </header>
   <main>
+    <a className="voyage-banner" href={assetBase+'voyage/'}><img src={assetBase+'gallery/whale-voyager.webp'} width="76" height="44" alt="" /><span><strong>星渡りクジラの航海誌</strong><small>245 → 800 → 2,000ピース</small></span><b>旅に出る →</b></a>
+    <p id="challenge-note" className="challenge-note" hidden></p>
     <section className="intro" aria-label="作品名とモード">
       <div>
         <p className="eyebrow">ちいさなブロック工房</p>
@@ -83,6 +85,7 @@ export default function Studio() {
             <button type="button" id="by-piece" aria-pressed="true">1ピースずつ</button>
             <button type="button" id="by-layer" aria-pressed="false">1段ずつ</button>
           </div>
+          <div id="evolution" className="evolution" hidden><h3>クジラの進化</h3><div><button id="evo-prev">← 前の姿</button><button id="evo-next">次の姿へ →</button></div></div>
           <div className="step-card" id="step-card"><p id="step-count"></p><h3 id="step-title"></h3><p id="step-detail"></p></div>
           <label className="sr-only" htmlFor="step-slider">組み立てステップ</label>
           <input id="step-slider" type="range" min="0" max="0" defaultValue="0" />
@@ -91,6 +94,7 @@ export default function Studio() {
             <button type="button" id="play" aria-pressed="false">▶ 自動再生</button>
             <button type="button" id="remix">この作品をアレンジ</button>
           </div>
+          <label className="explode" id="explode-control">段を離して観察 <output id="spread-value">0%</output><input type="range" id="spread" min="0" max="100" defaultValue="0" /></label>
           <p id="guide-warning" className="guide-warning" hidden></p>
           <details className="inventory"><summary>必要なピース</summary><ul id="inventory"></ul></details>
         </div>

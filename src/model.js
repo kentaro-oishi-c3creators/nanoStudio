@@ -70,10 +70,23 @@ export function inspect(blocks) {
   return { overlapCount: overlaps.size, floatingCount: blocks.filter(block => !isSupported(block, occupied)).length };
 }
 
+const occupancyCache = new WeakMap();
+
 export function canPlace(blocks, block) {
   if (!validPosition(block.position)) return false;
-  const occupied = new Set(blocks.filter(other => other.id !== block.id).flatMap(cells).map(key));
-  return cells(block).every(cell => !occupied.has(key(cell)));
+  let occupied = occupancyCache.get(blocks);
+  if (!occupied) {
+    occupied = new Map();
+    for (const piece of blocks) for (const cell of cells(piece)) {
+      const location = key(cell);
+      occupied.set(location, occupied.has(location) ? null : piece.id);
+    }
+    occupancyCache.set(blocks, occupied);
+  }
+  return cells(block).every(cell => {
+    const owner = occupied.get(key(cell));
+    return owner === undefined || owner === block.id;
+  });
 }
 
 export function buildGuide({ blocks, buildOrder }) {

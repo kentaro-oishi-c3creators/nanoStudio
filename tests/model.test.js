@@ -75,7 +75,7 @@ test('gallery matches category and every keyword across kana and width variants'
   assert.deepEqual(searchSamples('ﾍﾟﾝｷﾞﾝ 南極', 'creatures').map(sample => sample.id), ['penguin']);
   assert.deepEqual(searchSamples('とうだい', 'machines'), []);
   assert.equal(searchSamples('', 'nature').length, 3);
-  assert.equal(searchSamples('', '', true).length, 3);
+  assert.equal(searchSamples('', '', true).length, 6);
 });
 
 

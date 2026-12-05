@@ -145,3 +145,15 @@ textarea{display:block;width:100%;resize:vertical;border:1px solid #b9c5b6;borde
 .large-filter{display:flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap;cursor:pointer}
 .large-filter input{accent-color:var(--forest)}
 .sample-card[data-large=true] .sample-meta span:last-child{color:#6b4b13;background:#f8eac1;padding:2px 6px;border-radius:6px;font-weight:800}
+.voyage-banner,.voyage-cards a,.challenge{color:var(--ink);text-decoration:none;border:1px solid #bdcec1;border-radius:16px;overflow:hidden;background:#fbfaf0}
+.voyage-banner{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:6px 12px;background:#e1ecde}
+.voyage-banner img{object-fit:cover;border-radius:8px}.voyage-banner small,.voyage-banner strong{display:block}
+.voyage-banner small{font-size:11px;color:#486257}.voyage-banner b{margin-left:auto;font-size:13px}
+.voyage{max-width:1280px;padding-bottom:5vh}.voyage header{padding:6vh 0 4vh;max-width:720px}
+.voyage header h1{font-size:clamp(32px,5vw,72px);margin:8px 0 15px}.voyage header p,.challenge p{line-height:1.7}
+.voyage-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.voyage-cards img{display:block;width:100%;height:auto}
+.voyage-cards a:hover{border-color:#417258}.voyage-cards a div{padding:16px}.voyage-cards h2{margin:5px 0}.voyage-cards p{font-size:13px}.voyage-cards strong{display:block;margin-top:16px;font-size:13px}
+.challenge{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px;margin-top:20px;background:#eef0dd}.challenge div{flex:1;min-width:230px}
+.explode,.evolution{display:block;padding:10px;background:#edf1e5;border-radius:10px;font-size:12px;margin:8px 0}.explode input{width:100%;accent-color:#47745e}.explode output{float:right}
+.evolution div{display:flex;gap:6px;margin-top:6px}.evolution button{flex:1;font-size:12px}.challenge-note{margin:8px 0;padding:10px;background:#f8ebc4;border-radius:9px}
+@media(max-width:700px){.voyage-cards{grid-template-columns:1fr}.voyage-cards a{display:grid;grid-template-columns:44% 1fr}.voyage-cards img{height:100%;object-fit:cover}.voyage-cards a div{padding:10px}.voyage-cards strong{margin-top:5px}}

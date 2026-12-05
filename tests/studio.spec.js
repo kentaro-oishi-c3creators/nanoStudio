@@ -99,10 +99,10 @@ test('project-path hosting serves gallery assets and qualified search, playback 
   const response = await page.request.get(stylesheet);
   expect(response.headers()['content-type']).toContain('text/css');
   const visibleCards = page.locator('.sample-card:not([hidden])');
-  await expect(visibleCards).toHaveCount(15);
-  await expect(page.locator('#sample-results')).toHaveText('15 件');
+  await expect(visibleCards).toHaveCount(18);
+  await expect(page.locator('#sample-results')).toHaveText('18 件');
   await page.getByRole('button', { name: '生きもの', exact: true }).click();
-  await expect(visibleCards).toHaveCount(4);
+  await expect(visibleCards).toHaveCount(7);
   const search = page.getByRole('searchbox', { name: '作例を検索' });
   await search.fill('ぺんぎん 南極');
   await expect(visibleCards).toHaveCount(1);
@@ -113,7 +113,7 @@ test('project-path hosting serves gallery assets and qualified search, playback 
   await search.fill('灯台');
   await expect(page.locator('#sample-empty')).toBeVisible();
   await page.getByRole('button', { name: '検索をクリア' }).click();
-  await expect(visibleCards).toHaveCount(4);
+  await expect(visibleCards).toHaveCount(7);
 
   await page.getByRole('button', { name: '自然', exact: true }).click();
   await expect(visibleCards).toHaveCount(3);
@@ -137,7 +137,7 @@ test('large builds open by layer and new parts can be edited in the real viewpor
   await page.goto('./');
   await page.getByRole('checkbox', { name: '大型作品' }).check();
   const visibleCards = page.locator('.sample-card:not([hidden])');
-  await expect(visibleCards).toHaveCount(3);
+  await expect(visibleCards).toHaveCount(6);
   await visibleCards.filter({ hasText: '星見の天文台' }).click();
   await expect(page.locator('#step-count')).toHaveText('236 / 236 ピース');
   await expect(page.getByRole('button', { name: '1段ずつ' })).toHaveAttribute('aria-pressed', 'true');
@@ -216,4 +216,38 @@ test('a static sample image remains available when WebGL is unavailable', async 
   await expect(page.locator('#scene-error')).toContainText('完成イメージ');
   await expect(page.getByRole('button', { name: '拡大' })).toBeDisabled();
   await expect(page.locator('#step-count')).toHaveText('14 / 14 ピース');
+});
+
+test('voyage stays lightweight, evolves a preview and separates layers without editing the JSON', async ({ page }) => {
+  const issues = [];
+  page.on('pageerror', error => issues.push(error.message));
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('./voyage/');
+  await expect(page.locator('canvas')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole('button',{name:'お題を引く'}).click();
+  const prompt = await page.locator('.challenge p').textContent();
+  await page.reload();
+  await expect(page.locator('.challenge p')).toHaveText(prompt);
+  await page.getByRole('link',{name:'このお題で遊ぶ'}).click();
+  await expect(page.locator('#challenge-note')).toHaveText(prompt);
+  await page.goto('./voyage/');
+  await page.locator('.voyage-cards a').nth(1).click();
+  await expect(page.locator('#count')).toHaveText('800');
+  await page.locator('#evo-next').click();
+  await expect(page.locator('#count')).toHaveText('2000');
+  await page.locator('#spread').focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('#spread-value')).toHaveText('100%');
+  const downloadPromise=page.waitForEvent('download');
+  await page.locator('#export').click();
+  const data=JSON.parse(await readFile(await (await downloadPromise).path(),'utf8'));
+  const source=await (await page.request.get('samples/whale-aurora.json')).json();
+  expect(data.blocks).toEqual(source.blocks);
+  await page.locator('#evo-prev').click();
+  await expect(page.locator('#count')).toHaveText('800');
+  await expect(page.locator('#spread-value')).toHaveText('0%');
+  await page.locator('#edit').click();
+  await expect(page.locator('#count')).toHaveText('23');
+  expect(issues).toEqual([]);
 });
