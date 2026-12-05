@@ -41,7 +41,10 @@ h1 input{border:0;background:transparent;padding:2px 0;font-weight:900;width:aut
 .piece-counter,.view-help{padding:8px 11px;color:#3e5950;font-size:12px;font-weight:700}
 .piece-counter span{width:7px;height:7px;background:#48996e;display:inline-block;border-radius:50%;margin-right:4px}
 .history,.camera{display:flex;padding:1px 2px;align-items:center}
+h1 input[readonly]+.edit-name{display:none}
+.fallback-preview{position:absolute;inset:58px 12% 92px;width:76%;height:calc(100% - 150px);object-fit:contain;pointer-events:none}
 .scene-error{position:absolute;inset:25% 12% auto;background:var(--white);padding:18px;border-radius:10px}
+.fallback-preview:not([hidden])+.scene-error{inset:auto 12% 60px;padding:8px 12px;font-size:12px}
 .controls{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:17px;min-width:0;box-shadow:0 3px 0 #dee3d240;display:flex;flex-direction:column}
 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 h2{font-size:19px;letter-spacing:-.025em}

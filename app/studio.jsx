@@ -50,6 +50,7 @@ export default function Studio() {
             <button type="button" id="frame" title="全体を表示" aria-label="全体を表示">⌖</button>
           </div>
         </div>
+        <img id="fallback-preview" className="fallback-preview" alt="" hidden />
         <p id="scene-error" className="scene-error" hidden>このブラウザで3Dを表示できません。ピース一覧から編集したり、座標を指定して追加したりできます。</p>
       </section>
       <aside className="controls" aria-label="作業台の操作">

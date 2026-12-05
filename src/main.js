@@ -34,6 +34,8 @@ export function mountStudio() {
   let rotation = 0;
   let step = 0;
   let sampleId;
+  let preview;
+  const shownModel = () => preview?.model ?? model;
   let scene;
   let ready = false;
   let importRequest = 0;
@@ -78,7 +80,7 @@ export function mountStudio() {
   }
 
   function history(from, to) {
-    if (!from.length) return;
+    if (preview || !from.length) return;
     stopPlayback();
     request++;
     to.push({ model, sampleId });
@@ -93,12 +95,16 @@ export function mountStudio() {
 
   function setMode(next) {
     stopPlayback();
+    request++;
+    const leavingPreview = Boolean(preview) && next === 'edit';
+    if (leavingPreview) preview = undefined;
     mode = next;
     selected = null;
     step = 0;
-    if (next === 'guide') granularity = model.blocks.length >= 100 ? 'layer' : 'piece';
+    if (next === 'guide') granularity = shownModel().blocks.length >= 100 ? 'layer' : 'piece';
     refresh();
-    announce(next === 'guide' ? '「次へ」で組み立てを始めよう。' : '');
+    if (leavingPreview) scene?.frame(model.blocks);
+    announce(leavingPreview ? '自分の作品に戻ったよ。' : next === 'guide' ? '「次へ」で組み立てを始めよう。' : '');
   }
 
   function activeBlock() {
@@ -126,11 +132,29 @@ export function mountStudio() {
     $('angle').textContent = `${block?.rotation ?? rotation}°`;
   }
 
+  function refreshFallback() {
+    const unavailable = !$('scene-error').hidden;
+    const image = $('fallback-preview');
+    const id = preview?.id ?? sampleId;
+    image.hidden = !unavailable || !id;
+    if (!image.hidden) {
+      const src = `${assetBase}gallery/${id}.webp`;
+      if (image.getAttribute('src') !== src) image.src = src;
+      image.alt = `${shownModel().name}の完成イメージ`;
+    }
+    $('scene-error').textContent = image.hidden
+      ? 'このブラウザで3Dを表示できません。ピース一覧から編集したり、座標を指定して追加したりできます。'
+      : 'このブラウザでは3Dを表示できないため、完成イメージを表示しています。';
+    $('view-help').hidden = unavailable;
+    document.querySelectorAll('.camera button').forEach(control => { control.disabled = unavailable; });
+  }
+
   function refresh() {
-    latestGuide = buildGuide(model);
+    const shown = shownModel();
+    latestGuide = buildGuide(shown);
     const inside = mode === 'edit';
     const block = activeBlock();
-    const issues = inspect(model.blocks);
+    const issues = inspect(shown.blocks);
     const warnings = [];
     if (issues.overlapCount) warnings.push(`重なり ${issues.overlapCount}セル`);
     if (issues.floatingCount) warnings.push(`直下に支えがないピース ${issues.floatingCount}個`);
@@ -138,15 +162,18 @@ export function mountStudio() {
     validation.dataset.issues = Boolean(warnings.length);
     validation.textContent = warnings.length ? warnings.join(' ／ ') : '重なりなし · 直下の支えあり';
     if (!storageAvailable) validation.textContent += ' ／ 端末保存不可';
-    $('name').value = model.name;
-    $('count').textContent = model.blocks.length;
+    $('name').value = shown.name;
+    $('name').readOnly = Boolean(preview);
+    $('count').textContent = shown.blocks.length;
+    $('edit').textContent = preview ? '← 自分の作品に戻る' : '✦ じゆうに作る';
     $('edit').setAttribute('aria-pressed', inside);
     $('guide').setAttribute('aria-pressed', !inside);
     $('edit-panel').hidden = !inside;
     $('guide-panel').hidden = inside;
-    $('undo').disabled = !past.length;
-    $('redo').disabled = !future.length;
-    gallery.select(sampleId);
+    $('undo').disabled = Boolean(preview) || !past.length;
+    $('redo').disabled = Boolean(preview) || !future.length;
+    gallery.select(preview?.id ?? sampleId);
+    refreshFallback();
     document.querySelectorAll('[data-tool]').forEach(option => option.setAttribute('aria-pressed', option.dataset.tool === tool));
     $('tool-hint').textContent = hints[tool];
     $('selection').hidden = !block;
@@ -160,7 +187,7 @@ export function mountStudio() {
     $('guide-warning').textContent = warnings.length
       ? '作業台で重なりや支えを確認してから、実物で組み立ててね。'
       : '支えが先になるよう、下の段から順番を組み直しました。';
-    $('inventory').replaceChildren(...inventory(model.blocks).map(item => {
+    $('inventory').replaceChildren(...inventory(shown.blocks).map(item => {
       const row = document.createElement('li');
       const dot = document.createElement('span');
       dot.className = 'dot';
@@ -291,11 +318,12 @@ export function mountStudio() {
     refresh();
   }
 
-  function loadIntoStudio(next, info, sample, guideMode = false) {
-    mode = guideMode ? 'guide' : 'edit';
+  function loadIntoStudio(next, info, sample) {
+    preview = undefined;
+    mode = 'edit';
     tool = 'add';
     selected = null;
-    step = guideMode ? next.blocks.length : 0;
+    step = 0;
     granularity = next.blocks.length >= 100 ? 'layer' : 'piece';
     commit(next, info, { frame: true, sample });
   }
@@ -321,7 +349,15 @@ export function mountStudio() {
       try {
         const next = await getSample(id);
         if (version !== request) return;
-        loadIntoStudio(next, '「自動再生」で、組み立てをはじめから見られます。', id, true);
+        stopPlayback();
+        preview = { model: next, id };
+        mode = 'guide';
+        selected = null;
+        step = next.blocks.length;
+        granularity = next.blocks.length >= 100 ? 'layer' : 'piece';
+        refresh();
+        scene?.frame(next.blocks);
+        announce('作例をプレビュー中。元の作品は変わりません。');
         $('guide').focus({ preventScroll: true });
         document.querySelector('.intro').scrollIntoView({ block: 'start' });
       } catch (error) {
@@ -388,10 +424,9 @@ export function mountStudio() {
     });
   } catch {
     $('scene-error').hidden = false;
-    document.querySelectorAll('.camera button').forEach(control => control.disabled = true);
   }
-  $('viewport').addEventListener('scene-unavailable', () => { $('scene-error').hidden = false; }, { signal: events.signal });
-  $('viewport').addEventListener('scene-restored', () => { $('scene-error').hidden = true; }, { signal: events.signal });
+  $('viewport').addEventListener('scene-unavailable', () => { $('scene-error').hidden = false; refreshFallback(); }, { signal: events.signal });
+  $('viewport').addEventListener('scene-restored', () => { $('scene-error').hidden = true; refreshFallback(); }, { signal: events.signal });
 
   document.querySelectorAll('[data-tool]').forEach(element => {
     element.addEventListener('click', () => {
@@ -416,20 +451,25 @@ export function mountStudio() {
   $('step-slider').oninput = event => { stopPlayback(); showStep(Number(event.target.value)); };
   $('play').onclick = togglePlayback;
   $('remix').onclick = () => {
-    setMode('edit');
+    const hint = '色やピースを変えて、自分の作品にしてみよう。';
+    if (preview) loadIntoStudio(preview.model, hint, preview.id);
+    else {
+      setMode('edit');
+      announce(hint);
+    }
     $('edit').focus();
-    announce('色やピースを変えて、自分の作品にしてみよう。');
   };
   $('zoom-out').onclick = () => scene?.zoom(0.82);
   $('zoom-in').onclick = () => scene?.zoom(1.22);
   $('orbit-left').onclick = () => scene?.orbit(-1);
   $('orbit-right').onclick = () => scene?.orbit(1);
-  $('frame').onclick = () => scene?.frame(model.blocks);
+  $('frame').onclick = () => scene?.frame(shownModel().blocks);
   $('new').onclick = () => {
     request++;
     loadIntoStudio(emptyModel('新しい作品'), '新しい作品を用意したよ。前の作品は「元に戻す」で開けます。');
   };
   $('name').onchange = event => {
+    if (preview) return;
     const name = event.target.value.trim() || '名前のない作品';
     if (name !== model.name) commit({ ...model, name });
     else event.target.value = name;
@@ -522,7 +562,7 @@ export function mountStudio() {
     }
   };
   $('export').onclick = () => {
-    const exported = { ...model, buildOrder: latestGuide.steps.map(block => block.id) };
+    const exported = { ...shownModel(), buildOrder: latestGuide.steps.map(block => block.id) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(exported, null, 2) + '\n'], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;

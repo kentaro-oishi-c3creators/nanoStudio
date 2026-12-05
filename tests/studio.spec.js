@@ -170,3 +170,50 @@ test('large builds open by layer and new parts can be edited in the real viewpor
   expect(data.blocks[1]).toMatchObject({ type: 'round_1x1' });
   expect(errors).toEqual([]);
 });
+
+test('gallery preview preserves the draft across return and reload until explicit remix', async ({ page }) => {
+  await page.goto('./');
+  const name = page.locator('#name');
+  await expect(page.locator('#count')).toHaveText('23');
+  await name.fill('プレビュー前の作品');
+  await name.press('Tab');
+  const openSample = () => page.getByRole('button', { name: /まほうの木/ }).click();
+  await openSample();
+  await expect(name).toHaveValue('まほうの木');
+  await expect(name).toHaveAttribute('readonly', '');
+  await page.getByRole('button', { name: /自分の作品に戻る/ }).click();
+  await expect(name).toHaveValue('プレビュー前の作品');
+  await openSample();
+  await expect(name).toHaveValue('まほうの木');
+  await page.reload();
+  await expect(name).toHaveValue('プレビュー前の作品');
+  await openSample();
+  await expect(name).toHaveValue('まほうの木');
+  await page.getByRole('button', { name: 'この作品をアレンジ' }).click();
+  await expect(page.locator('#edit-panel')).toBeVisible();
+  await expect(page.locator('#count')).toHaveText('7');
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await expect(name).toHaveValue('プレビュー前の作品');
+  await page.getByRole('button', { name: 'やり直す' }).click();
+  await expect(name).toHaveValue('まほうの木');
+  await page.reload();
+  await expect(name).toHaveValue('まほうの木');
+});
+
+test('a static sample image remains available when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      if (String(type).startsWith('webgl')) return null;
+      return getContext.call(this, type, ...args);
+    };
+  });
+  await page.goto('./');
+  await page.getByRole('button', { name: /ちいさなドラゴン/ }).click();
+  const image = page.getByRole('img', { name: 'ちいさなドラゴンの完成イメージ' });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('#scene-error')).toContainText('完成イメージ');
+  await expect(page.getByRole('button', { name: '拡大' })).toBeDisabled();
+  await expect(page.locator('#step-count')).toHaveText('14 / 14 ピース');
+});
