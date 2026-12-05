@@ -1,0 +1,176 @@
+{
+  "version": "1.0",
+  "name": "星咲きフラワー",
+  "blocks": [
+    {
+      "id": "p1",
+      "type": "brick_3x3",
+      "color": "#8B563D",
+      "position": [
+        -1,
+        -1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p2",
+      "type": "brick_3x3",
+      "color": "#E87857",
+      "position": [
+        -1,
+        -1,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p3",
+      "type": "brick_2x2",
+      "color": "#78A64D",
+      "position": [
+        0,
+        0,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p4",
+      "type": "brick_1x1",
+      "color": "#78A64D",
+      "position": [
+        0,
+        0,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p5",
+      "type": "brick_1x2",
+      "color": "#78A64D",
+      "position": [
+        0,
+        0,
+        4
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p6",
+      "type": "brick_1x3",
+      "color": "#78A64D",
+      "position": [
+        0,
+        -1,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p7",
+      "type": "brick_1x3",
+      "color": "#E98FB0",
+      "position": [
+        -1,
+        0,
+        6
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p8",
+      "type": "brick_1x1",
+      "color": "#E98FB0",
+      "position": [
+        0,
+        -1,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p9",
+      "type": "brick_1x1",
+      "color": "#E98FB0",
+      "position": [
+        0,
+        1,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p10",
+      "type": "brick_1x1",
+      "color": "#F4C04D",
+      "position": [
+        0,
+        0,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p11",
+      "type": "brick_1x1",
+      "color": "#9A76CF",
+      "position": [
+        -1,
+        0,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p12",
+      "type": "brick_1x1",
+      "color": "#9A76CF",
+      "position": [
+        1,
+        0,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p13",
+      "type": "brick_1x1",
+      "color": "#9A76CF",
+      "position": [
+        0,
+        -1,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p14",
+      "type": "brick_1x1",
+      "color": "#9A76CF",
+      "position": [
+        0,
+        1,
+        7
+      ],
+      "rotation": 0
+    }
+  ],
+  "buildOrder": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9",
+    "p10",
+    "p11",
+    "p12",
+    "p13",
+    "p14"
+  ]
+}

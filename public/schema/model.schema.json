@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nanoStudio generic block model 1.0",
+  "type": "object",
+  "required": [
+    "version",
+    "name",
+    "blocks",
+    "buildOrder"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "name": {
+      "type": "string"
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "color",
+          "position",
+          "rotation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "brick_1x1",
+              "brick_1x2",
+              "brick_1x3",
+              "brick_1x4",
+              "brick_2x2",
+              "brick_2x3",
+              "brick_2x4",
+              "brick_2x6",
+              "brick_1x6",
+              "brick_3x3",
+              "brick_1x5",
+              "brick_2x5",
+              "brick_3x4",
+              "tile_1x1",
+              "tile_1x2",
+              "tile_2x2",
+              "slope_1x2",
+              "slope_1x3",
+              "slope_2x2",
+              "round_1x1",
+              "round_1x2",
+              "round_2x2"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "position": {
+            "description": "Minimum footprint corner [x,y,z], where z is height.",
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": -60,
+                "maximum": 60
+              },
+              {
+                "type": "integer",
+                "minimum": -60,
+                "maximum": 60
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60
+              }
+            ]
+          },
+          "rotation": {
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ]
+          }
+        }
+      }
+    },
+    "buildOrder": {
+      "type": "array",
+      "maxItems": 2000,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "version": "1.0",
+  "name": "ミント・ローバー",
+  "blocks": [
+    {
+      "id": "p1",
+      "type": "brick_2x3",
+      "color": "#323C52",
+      "position": [
+        -3,
+        -2,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p2",
+      "type": "brick_2x3",
+      "color": "#323C52",
+      "position": [
+        1,
+        -2,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p3",
+      "type": "brick_2x3",
+      "color": "#323C52",
+      "position": [
+        -3,
+        1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p4",
+      "type": "brick_2x3",
+      "color": "#323C52",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p5",
+      "type": "brick_1x1",
+      "color": "#E87857",
+      "position": [
+        -3,
+        3,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p6",
+      "type": "brick_1x1",
+      "color": "#E87857",
+      "position": [
+        2,
+        3,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p7",
+      "type": "brick_2x6",
+      "color": "#53B9A3",
+      "position": [
+        -3,
+        -1,
+        1
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p8",
+      "type": "brick_2x6",
+      "color": "#53B9A3",
+      "position": [
+        -3,
+        1,
+        1
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p9",
+      "type": "brick_1x4",
+      "color": "#53B9A3",
+      "position": [
+        -2,
+        -2,
+        1
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p10",
+      "type": "brick_2x4",
+      "color": "#53B9A3",
+      "position": [
+        -2,
+        -1,
+        2
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p11",
+      "type": "brick_1x4",
+      "color": "#F4F1E6",
+      "position": [
+        -2,
+        1,
+        2
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p12",
+      "type": "brick_1x4",
+      "color": "#53B9A3",
+      "position": [
+        -2,
+        2,
+        2
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p13",
+      "type": "brick_1x1",
+      "color": "#F4C04D",
+      "position": [
+        -2,
+        2,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p14",
+      "type": "brick_1x1",
+      "color": "#F4C04D",
+      "position": [
+        1,
+        2,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p15",
+      "type": "brick_2x2",
+      "color": "#323C52",
+      "position": [
+        -1,
+        0,
+        3
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p16",
+      "type": "brick_1x2",
+      "color": "#5A91DD",
+      "position": [
+        -1,
+        2,
+        3
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p17",
+      "type": "brick_2x3",
+      "color": "#53B9A3",
+      "position": [
+        -1,
+        -1,
+        4
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p18",
+      "type": "brick_1x2",
+      "color": "#F4F1E6",
+      "position": [
+        -1,
+        1,
+        5
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p19",
+      "type": "brick_1x1",
+      "color": "#F4C04D",
+      "position": [
+        0,
+        -1,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p20",
+      "type": "brick_1x1",
+      "color": "#323C52",
+      "position": [
+        0,
+        -1,
+        6
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p21",
+      "type": "brick_1x1",
+      "color": "#E87857",
+      "position": [
+        0,
+        -1,
+        7
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p22",
+      "type": "brick_1x1",
+      "color": "#F4F1E6",
+      "position": [
+        -3,
+        0,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p23",
+      "type": "brick_1x1",
+      "color": "#F4F1E6",
+      "position": [
+        2,
+        0,
+        2
+      ],
+      "rotation": 0
+    }
+  ],
+  "buildOrder": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9",
+    "p10",
+    "p11",
+    "p12",
+    "p13",
+    "p14",
+    "p15",
+    "p16",
+    "p17",
+    "p18",
+    "p19",
+    "p20",
+    "p21",
+    "p22",
+    "p23"
+  ]
+}

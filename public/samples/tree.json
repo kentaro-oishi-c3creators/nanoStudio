@@ -1,0 +1,92 @@
+{
+  "version": "1.0",
+  "name": "まほうの木",
+  "blocks": [
+    {
+      "id": "p1",
+      "type": "brick_2x2",
+      "color": "#8B563D",
+      "position": [
+        -1,
+        -1,
+        0
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p2",
+      "type": "brick_1x1",
+      "color": "#8B563D",
+      "position": [
+        0,
+        0,
+        1
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p3",
+      "type": "brick_1x1",
+      "color": "#8B563D",
+      "position": [
+        0,
+        0,
+        2
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p4",
+      "type": "brick_2x4",
+      "color": "#78A64D",
+      "position": [
+        -1,
+        -1,
+        3
+      ],
+      "rotation": 90
+    },
+    {
+      "id": "p5",
+      "type": "brick_2x4",
+      "color": "#53B9A3",
+      "position": [
+        -1,
+        -2,
+        4
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p6",
+      "type": "brick_2x2",
+      "color": "#78A64D",
+      "position": [
+        -1,
+        -1,
+        5
+      ],
+      "rotation": 0
+    },
+    {
+      "id": "p7",
+      "type": "brick_1x1",
+      "color": "#F4C04D",
+      "position": [
+        0,
+        0,
+        6
+      ],
+      "rotation": 0
+    }
+  ],
+  "buildOrder": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7"
+  ]
+}

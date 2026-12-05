@@ -1,0 +1,172 @@
+import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+test('desktop WebGL editing, JSON round-trip and guide', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  await expect(page.locator('#count')).toHaveText('23');
+  await expect(page.locator('#viewport canvas')).toBeVisible();
+  await expect(page.locator('#scene-error')).toBeHidden();
+  const canvas = page.locator('#viewport canvas');
+  expect(await canvas.evaluate(element => Boolean(element.getContext('webgl2')))).toBe(true);
+  const bounds = await canvas.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2 + 60, bounds.y + bounds.height / 2 + 35, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('#count')).toHaveText('23');
+
+  await page.getByRole('button', { name: '＋ 新規' }).click();
+  await expect(page.locator('#count')).toHaveText('0');
+  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height / 2 } });
+  await expect(page.locator('#count')).toHaveText('1');
+  await page.getByText('座標で置く・選ぶ').click();
+  await page.locator('#block-picker').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'レモン', exact: true }).click();
+  await page.getByRole('button', { name: '2 × 3', exact: true }).click();
+  await page.getByRole('button', { name: 'ピースを90度回す' }).click();
+  await page.getByRole('button', { name: '右 →', exact: true }).click();
+  await page.getByRole('button', { name: '削除', exact: true }).click();
+  await expect(page.locator('#count')).toHaveText('0');
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await expect(page.locator('#count')).toHaveText('1');
+  await page.getByRole('button', { name: 'やり直す' }).click();
+  await expect(page.locator('#count')).toHaveText('0');
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await page.reload();
+  await expect(page.locator('#count')).toHaveText('1');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: '↓ JSON保存' }).click();
+  const download = await downloadPromise;
+  const data = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(data.blocks[0]).toMatchObject({ color: '#F4C04D', type: 'brick_2x3', rotation: 90 });
+  const input = {
+    version: '1.0', name: '逆順の作品', buildOrder: ['upper', 'lower'], blocks: [
+      { id: 'upper', type: 'brick_1x1', color: '#F4C04D', position: [0, 0, 1], rotation: 0 },
+      { id: 'lower', type: 'brick_1x1', color: '#53B9A3', position: [0, 0, 0], rotation: 0 },
+    ],
+  };
+  await page.getByRole('button', { name: '読込', exact: true }).click();
+  await page.locator('#json').fill('{');
+  await page.getByRole('button', { name: '読み込む', exact: true }).click();
+  await expect(page.locator('#dialog-help')).toContainText('書式');
+  await page.locator('#file').setInputFiles({ name: 'model.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(input)) });
+  await expect(page.locator('#json')).toHaveValue(JSON.stringify(input));
+  await page.getByRole('button', { name: '読み込む', exact: true }).click();
+  await expect(page.locator('#name')).toHaveValue('逆順の作品');
+  await page.getByRole('button', { name: 'お手本を見る' }).click();
+  await expect(page.locator('#guide-warning')).toContainText('組み直し');
+  await page.getByRole('button', { name: '次へ →' }).click();
+  await expect(page.locator('#step-detail')).toContainText('高さ 0');
+  await page.getByRole('button', { name: '次へ →' }).click();
+  await expect(page.locator('#step-detail')).toContainText('高さ 1');
+  await page.getByText('必要なピース').click();
+  await expect(page.locator('#inventory li')).toHaveCount(2);
+  expect(errors).toEqual([]);
+});
+
+test('small touch viewport has usable controls and opens samples and AI spec', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await page.goto('./');
+  await expect(page.locator('#count')).toHaveText('23');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole('button', { name: '＋ 新規' }).tap();
+  await expect(page.locator('#count')).toHaveText('0');
+  const canvas = page.locator('#viewport canvas');
+  const bounds = await canvas.boundingBox();
+  await canvas.tap({ position: { x: bounds.width / 2, y: bounds.height / 2 } });
+  await expect(page.locator('#count')).toHaveText('1');
+  await page.getByRole('button', { name: /まほうの木/ }).tap();
+  await expect(page.locator('#name')).toHaveValue('まほうの木');
+  await expect(page.locator('#step-count')).toHaveText('7 / 7 ピース');
+  await page.getByRole('button', { name: '前へ', exact: false }).tap();
+  await expect(page.locator('#step-count')).toHaveText('6 / 7 ピース');
+  await page.getByRole('button', { name: 'AIにお題を渡す' }).tap();
+  await expect(page.locator('#json')).toHaveValue(/brick_3x3/);
+  const href = await page.getByRole('link', { name: 'SKILL.md' }).getAttribute('href');
+  const spec = await page.request.get(href);
+  expect(spec.ok()).toBe(true);
+  expect(await spec.text()).toContain('buildOrder');
+  await page.close();
+});
+
+
+test('project-path hosting serves gallery assets and qualified search, playback and remix work', async ({ page }) => {
+  await page.goto('./');
+  const stylesheet = await page.locator('link[rel="stylesheet"]').getAttribute('href');
+  const response = await page.request.get(stylesheet);
+  expect(response.headers()['content-type']).toContain('text/css');
+  const visibleCards = page.locator('.sample-card:not([hidden])');
+  await expect(visibleCards).toHaveCount(15);
+  await expect(page.locator('#sample-results')).toHaveText('15 件');
+  await page.getByRole('button', { name: '生きもの', exact: true }).click();
+  await expect(visibleCards).toHaveCount(4);
+  const search = page.getByRole('searchbox', { name: '作例を検索' });
+  await search.fill('ぺんぎん 南極');
+  await expect(visibleCards).toHaveCount(1);
+  const image = visibleCards.locator('img');
+  const thumb = await page.request.get(await image.getAttribute('src'));
+  expect(thumb.ok()).toBe(true);
+  expect(thumb.headers()['content-type']).toContain('image/webp');
+  await search.fill('灯台');
+  await expect(page.locator('#sample-empty')).toBeVisible();
+  await page.getByRole('button', { name: '検索をクリア' }).click();
+  await expect(visibleCards).toHaveCount(4);
+
+  await page.getByRole('button', { name: '自然', exact: true }).click();
+  await expect(visibleCards).toHaveCount(3);
+  await visibleCards.filter({ hasText: 'まほうの木' }).click();
+  await expect(page.locator('#step-count')).toHaveText('7 / 7 ピース');
+  await page.getByRole('button', { name: /自動再生/ }).click();
+  await expect(page.locator('#step-count')).toHaveText('0 / 7 ピース');
+  await expect(page.locator('#step-count')).toHaveText('7 / 7 ピース', { timeout: 9000 });
+  await expect(page.getByRole('button', { name: /自動再生/ })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('status').filter({hasText:'完成！'})).toBeVisible();
+  await page.getByRole('button', { name: 'この作品をアレンジ' }).click();
+  await expect(page.getByRole('button', { name: /じゆうに作る/ })).toBeFocused();
+  await expect(page.locator('#edit-panel')).toBeVisible();
+  await expect(page.locator('#count')).toHaveText('7');
+});
+
+
+test('large builds open by layer and new parts can be edited in the real viewport', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  await page.getByRole('checkbox', { name: '大型作品' }).check();
+  const visibleCards = page.locator('.sample-card:not([hidden])');
+  await expect(visibleCards).toHaveCount(3);
+  await visibleCards.filter({ hasText: '星見の天文台' }).click();
+  await expect(page.locator('#step-count')).toHaveText('236 / 236 ピース');
+  await expect(page.getByRole('button', { name: '1段ずつ' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('slider', { name: '組み立てステップ' }).focus();
+  await page.keyboard.press('Home');
+  await page.getByRole('button', { name: '次へ →' }).click();
+  const firstLayer = Number((await page.locator('#step-count').textContent()).split('/')[0]);
+  expect(firstLayer).toBeGreaterThan(1);
+  await page.getByRole('button', { name: '1ピースずつ' }).click();
+  await page.getByRole('button', { name: '次へ →' }).click();
+  await expect(page.locator('#step-count')).toHaveText(`${firstLayer + 1} / 236 ピース`);
+  await page.getByRole('button', { name: '＋ 新規' }).click();
+  await page.getByRole('button', { name: '斜め', exact: true }).click();
+  await page.getByRole('button', { name: '斜め 1 × 3' }).click();
+  await page.getByRole('button', { name: 'ピースを90度回す' }).click();
+  const canvas = page.locator('#viewport canvas');
+  const bounds = await canvas.boundingBox();
+  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height / 2 } });
+  await expect(page.locator('#count')).toHaveText('1');
+  await page.getByRole('button', { name: '丸型', exact: true }).click();
+  await page.getByRole('button', { name: '丸型 1 × 1' }).click();
+  await page.getByText('座標で置く・選ぶ').click();
+  await page.locator('#place-form input[name="x"]').fill('3');
+  await page.locator('#place-form button').click();
+  await expect(page.locator('#count')).toHaveText('2');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: '↓ JSON保存' }).click();
+  const data = JSON.parse(await readFile(await (await downloadPromise).path(), 'utf8'));
+  expect(data.blocks[0]).toMatchObject({ type: 'slope_1x3', rotation: 90 });
+  expect(data.blocks[1]).toMatchObject({ type: 'round_1x1' });
+  expect(errors).toEqual([]);
+});

@@ -1,0 +1,130 @@
+{
+  "categories": {
+    "creatures": "生きもの",
+    "machines": "メカ・のりもの",
+    "buildings": "たてもの",
+    "nature": "自然"
+  },
+  "records": [
+    {
+      "id": "rover",
+      "name": "ミント・ローバー",
+      "description": "惑星を探検するくるま",
+      "category": "machines",
+      "keywords": "ろーばー 車 くるま 宇宙 惑星 rover",
+      "pieces": 23
+    },
+    {
+      "id": "dragon",
+      "name": "ちいさなドラゴン",
+      "description": "翼のあるふしぎな生き物",
+      "category": "creatures",
+      "keywords": "どらごん 竜 龍 ファンタジー dragon",
+      "pieces": 14
+    },
+    {
+      "id": "tree",
+      "name": "まほうの木",
+      "description": "てっぺんに実がなる木",
+      "category": "nature",
+      "keywords": "き 樹 森 果物 りんご tree",
+      "pieces": 7
+    },
+    {
+      "id": "robot",
+      "name": "ちびロボット",
+      "description": "アンテナのついた相棒",
+      "category": "machines",
+      "keywords": "ろぼっと ロボ アンテナ robot",
+      "pieces": 10
+    },
+    {
+      "id": "penguin",
+      "name": "おすましペンギン",
+      "description": "ちょこんと立つ南極の仲間",
+      "category": "creatures",
+      "keywords": "ぺんぎん 鳥 南極 どうぶつ penguin",
+      "pieces": 12
+    },
+    {
+      "id": "fox",
+      "name": "おひるねキツネ",
+      "description": "しっぽを丸めた森の住人",
+      "category": "creatures",
+      "keywords": "きつね 狐 森 どうぶつ fox",
+      "pieces": 13
+    },
+    {
+      "id": "turtle",
+      "name": "こもれびカメ",
+      "description": "甲羅に緑を乗せてのんびり",
+      "category": "creatures",
+      "keywords": "かめ 亀 こうら 甲羅 どうぶつ turtle",
+      "pieces": 15
+    },
+    {
+      "id": "lighthouse",
+      "name": "夕焼けとうだい",
+      "description": "海辺を照らす赤い塔",
+      "category": "buildings",
+      "keywords": "灯台 海 とうだい タワー lighthouse",
+      "pieces": 11
+    },
+    {
+      "id": "cabin",
+      "name": "森のとんがり小屋",
+      "description": "窓と煙突のある小さな休憩所",
+      "category": "buildings",
+      "keywords": "もり 森 家 いえ こや 山小屋 cabin house",
+      "pieces": 15
+    },
+    {
+      "id": "rocket",
+      "name": "すいせいロケット",
+      "description": "黄色い炎で宇宙へ出発",
+      "category": "machines",
+      "keywords": "ろけっと 宇宙 船 宇宙船 彗星 rocket",
+      "pieces": 12
+    },
+    {
+      "id": "submarine",
+      "name": "レモン潜水艇",
+      "description": "青い窓の海底探検船",
+      "category": "machines",
+      "keywords": "せんすいてい 潜水艦 ボート 海 船 submarine",
+      "pieces": 10
+    },
+    {
+      "id": "flower",
+      "name": "星咲きフラワー",
+      "description": "星色の花びらがひらく鉢植え",
+      "category": "nature",
+      "keywords": "はな 花 植物 鉢 ほし 星 フラワー flower",
+      "pieces": 14
+    },
+    {
+      "id": "observatory",
+      "name": "星見の天文台",
+      "description": "金色の回廊と青いドーム",
+      "category": "buildings",
+      "keywords": "ほしみ てんもんだい 星 天文台 ドーム 大型 observatory",
+      "pieces": 236
+    },
+    {
+      "id": "sky-garden",
+      "name": "風の空中庭園",
+      "description": "柱に支えられた空の花園",
+      "category": "nature",
+      "keywords": "くうちゅう ていえん 花 空中庭園 植物 橋 大型 garden",
+      "pieces": 226
+    },
+    {
+      "id": "deep-sea",
+      "name": "深海探査基地",
+      "description": "金色の観測ポッドが並ぶ海底基地",
+      "category": "buildings",
+      "keywords": "しんかい かいてい たんさ 海底 海 基地 大型 deep sea",
+      "pieces": 193
+    }
+  ]
+}
