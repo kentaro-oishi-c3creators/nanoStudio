@@ -1,7 +1,8 @@
 # nanoStudio 3D描画のクロスプラットフォーム対応・堅牢化（v0.7.0）
 
 実施日: 2026-12-09 〜 2026-12-10  
-対象: `nanoStudio` (`src/diagnostics.js`, `src/scene.js`, `src/scene-canvas2d.js`, `src/scene-controller.js`, `src/main.js`, `app/studio.jsx`, `.github/workflows/pages.yml`)
+対象: `nanoStudio` (`src/diagnostics.js`, `src/scene.js`, `src/scene-canvas2d.js`, `src/scene-controller.js`, `src/main.js`, `app/studio.jsx`, `.github/workflows/pages.yml`)  
+技術調査詳細: [2026-12-09 WebGL・クロスプラットフォーム描画障害の技術調査](../investigations/2026-12-09-webgl-cross-platform-issues.md)
 
 ## 1. 原因調査と検証で確認した事実
 
