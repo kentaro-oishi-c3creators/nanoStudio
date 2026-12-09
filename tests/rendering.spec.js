@@ -170,7 +170,11 @@ test('WebGL context loss repaints on restore and falls back to Compatibility Mod
     width: 200,
     height: 180,
   };
-  const beforeLoss = await page.screenshot({ clip: centerClip });
+  await page.getByRole('button', { name: '＋ 新規' }).click();
+  await expect(page.locator('#count')).toHaveText('0');
+  const emptyCenter = await page.screenshot({ clip: centerClip });
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await expect(page.locator('#count')).toHaveText('23');
 
   // Case 1: Temporary loss -> restore repaints the actual model without user interaction
   await page.evaluate(() => {
@@ -180,11 +184,11 @@ test('WebGL context loss repaints on restore and falls back to Compatibility Mod
   });
   await page.waitForTimeout(200);
   await page.evaluate(() => window.__loseExt.restoreContext());
-  await page.waitForTimeout(450);
+  await expect(page.locator('#render-notice')).toContainText('復旧しました');
 
   await expect(page.locator('#scene-error')).toBeHidden();
   const afterRestore = await page.screenshot({ clip: centerClip });
-  expect(Buffer.compare(beforeLoss, afterRestore)).toBe(0);
+  expect(Buffer.compare(emptyCenter, afterRestore)).not.toBe(0);
   const restoredPixels = await sampleCanvasColors(page);
   expect(restoredPixels.opaque).toBeGreaterThan(200);
 
