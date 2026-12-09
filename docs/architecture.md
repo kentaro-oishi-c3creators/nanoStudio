@@ -1,4 +1,7 @@
 # 構成
+
+> ソースコード全体をかみ砕いた案内は [専門用語なしで読む：今回の3D表示トラブルの原因と、nanoStudioの仕組み](investigations/2026-12-09-plain-language-guide.md) も参照してください。
+
 - `src/model.js` は JSON 入出力の正規化、占有判定、直下支持、組立順、部品集計を担う（描画方式に依存しない共通モデル層）。
 - `src/diagnostics.js` は OS / 端末名ではなく実環境の WebGL 2（アンチエイリアス可否含む）・WebGL 1・Canvas 2D・GPU 情報・フレーム時間を検出し、ローカル専用の診断レポートを生成する。
 - `src/scene.js` は Three.js (`WebGLRenderer`) による「標準3D」と「軽量3D」を描画し、コンテキスト生成エラー・シェーダーエラー・描画エラー・コンテキスト喪失/復旧を捕捉する。JSON の高さ z は描画上の Y に対応する。
