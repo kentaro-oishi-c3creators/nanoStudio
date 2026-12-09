@@ -4,7 +4,7 @@
 
 小さな汎用ブロックをブラウザで組む3Dの工房です。作例を見ながら組んだり、自分の作品をJSONで保存したりできます。好きなAIに配置案を頼む場合も、作品の取り込み・編集・組み立てガイドはブラウザ内で動きます。
 
-v0.6.0 · [ブラウザで遊ぶ](https://kentaro-oishi-c3creators.github.io/nanoStudio/)
+v0.7.0 · [ブラウザで遊ぶ](https://kentaro-oishi-c3creators.github.io/nanoStudio/)
 
 ## ポータルと作品の保存
 
@@ -35,6 +35,7 @@ npm run dev
 - **お手本を見る** で、作品から1ピースずつのガイドと必要なパーツ一覧を生成します。作例のカードを開くと完成形が表示されます。1ピースずつと1段ずつを切り替えられます。自動再生で最初から組み上がる様子を見たり、一時停止して手順を確認したりできます。「この作品をアレンジ」ですぐ編集に移れます。
 - **お手本ギャラリー** にオリジナル作品を34点収録しています。4カテゴリそれぞれに100・200・300・500ピース前後の異なる題材を追加しています。カテゴリと名前・キーワードで絞り込めます。カタカナとひらがなで検索できます。
 - 元に戻す／やり直すで編集履歴をたどれます。現在の作品は同じブラウザに自動保存します。ブラウザや端末を移る際はJSON保存を使います。
+- **表示モードと診断機能** を作業台に搭載しています。環境に応じて「標準3D」「軽量3D」「互換立体（Canvas 2D）」を自動選択し、必要に応じて手動で切り替えられます。WebGL 2 が使えない端末でも回転・拡大縮小・組み立てガイド・編集が利用でき、「表示モード → 診断情報をコピー」から端末の描画診断情報をローカルでコピーできます（操作なしに外部送信しません）。
 - **AIにお題を渡す** で指示をコピーし、好きなAIの返答を **読込** から貼り付けます。JSONファイルでも受け渡せます。
 
 ## JSON規格
@@ -50,11 +51,11 @@ npm run dev
 ```sh
 npm test
 NEXT_PUBLIC_BASE_PATH=/nanoStudio npm run build
-npx playwright install chromium
-npm run test:e2e
+npx playwright install chromium webkit
+npx playwright test --project=chromium --project=webkit --project=software-webgl
 ```
 
-PowerShell では先に `$env:NEXT_PUBLIC_BASE_PATH = "/nanoStudio"` を設定して `npm run build` を実行します。インストール済みのChromeを使う場合は、実行前に `PLAYWRIGHT_CHANNEL=chrome` を環境変数に設定します。
+PowerShell では先に `$env:NEXT_PUBLIC_BASE_PATH = "/nanoStudio"` を設定して `npm run build` を実行します。`chromium` と `webkit` プロジェクトは特殊な起動フラグなしで実ブラウザ条件を検証し、`software-webgl` はソフトウェア WebGL 下での動作を検証します。インストール済みの Chrome を使う場合は、実行前に `PLAYWRIGHT_CHANNEL=chrome` を環境変数に設定します。
 
 ## 公開状況
 

@@ -1,7 +1,7 @@
 import { readLibrary, saveWork, snapshot, syncLibrary, currentSyncCode } from './library.js';
 import { assetBase } from './asset-base.js';
 import { buildGuide, canPlace, emptyModel, inspect, inventory, layerStops, maxBlocks, partGroup, partGroups, partLabel, parts, readModel } from './model.js';
-import { createScene } from './scene.js';
+import { ACTIVE_MODE_LABELS, createSceneController } from './scene-controller.js';
 import { whales, challenge } from './voyage.js';
 import { records, buildGallery } from './gallery.js';
 
@@ -43,6 +43,7 @@ export function mountStudio() {
   let spread = 0;
   let pickerSource;
   let scene;
+  let renderState = { requestedMode: 'auto', activeMode: 'standard-3d', reason: '' };
   let ready = false;
   let importRequest = 0;
   let storageAvailable = true;
@@ -156,7 +157,8 @@ export function mountStudio() {
   }
 
   function refreshFallback() {
-    const unavailable = !$('scene-error').hidden;
+    const unavailable = renderState.activeMode === 'static';
+    $('scene-error').hidden = !unavailable;
     const image = $('fallback-preview');
     const id = preview?.id ?? sampleId;
     image.hidden = !unavailable || !id;
@@ -169,7 +171,43 @@ export function mountStudio() {
       ? 'このブラウザで3Dを表示できません。ピース一覧から編集したり、座標を指定して追加したりできます。'
       : 'このブラウザでは3Dを表示できないため、完成イメージを表示しています。';
     $('view-help').hidden = unavailable;
+    $('explode-control').hidden = unavailable;
     document.querySelectorAll('.camera button').forEach(control => { control.disabled = unavailable; });
+  }
+
+  function defaultRenderStatus(requestedMode, activeMode) {
+    if (activeMode === 'standard-3d') return '標準3Dで描画しています。';
+    if (activeMode === 'light-3d') {
+      return requestedMode === 'light'
+        ? '軽量3D（影・高精細オフ）で描画しています。'
+        : '端末環境に合わせて軽量3Dで描画しています。';
+    }
+    if (activeMode === 'compat-2d') {
+      return requestedMode === 'compat'
+        ? '互換立体（Canvas 2D）で描画しています。'
+        : 'WebGL 2が使えないため互換立体で描画しています。';
+    }
+    return '静止画フォールバックで表示しています。';
+  }
+
+  function updateRenderUI({ requestedMode, activeMode, reason }) {
+    renderState = { requestedMode, activeMode, reason };
+    $('render-mode-badge').textContent = ACTIVE_MODE_LABELS[activeMode] || activeMode;
+    document.querySelectorAll('[data-render-mode]').forEach(option => {
+      option.setAttribute('aria-pressed', option.dataset.renderMode === requestedMode);
+    });
+    const statusText = reason || defaultRenderStatus(requestedMode, activeMode);
+    $('render-status').textContent = statusText;
+    const notice = $('render-notice');
+    const showNotice = activeMode !== 'static' && (
+      activeMode === 'compat-2d' ||
+      (requestedMode === 'auto' && activeMode === 'light-3d') ||
+      Boolean(reason && requestedMode === 'auto')
+    );
+    notice.hidden = !showNotice;
+    notice.textContent = showNotice ? `${ACTIVE_MODE_LABELS[activeMode]}：${statusText}` : '';
+    if (activeMode === 'static') $('display-settings').open = true;
+    refreshFallback();
   }
 
   function fillPicker() {
@@ -473,27 +511,49 @@ export function mountStudio() {
     }));
   }
 
-  try {
-    scene = createScene($('viewport'), {
-      hoverEnabled: () => mode === 'edit' && tool === 'add',
-      onPick({ block, position }) {
-        if (mode !== 'edit') return;
-        if (tool === 'add') add(position);
-        if (tool === 'select') choose(block);
-        if (tool === 'erase' && block) erase(block.id);
-      },
-      onHover({ position }) {
-        if (mode !== 'edit' || tool !== 'add') return;
-        if (!position) return scene.preview(null);
-        const candidate = placement(position);
-        scene.preview(candidate, canPlace(model.blocks, candidate));
-      },
-    });
-  } catch {
-    $('scene-error').hidden = false;
-  }
-  $('viewport').addEventListener('scene-unavailable', () => { $('scene-error').hidden = false; refreshFallback(); }, { signal: events.signal });
-  $('viewport').addEventListener('scene-restored', () => { $('scene-error').hidden = true; refreshFallback(); }, { signal: events.signal });
+  scene = createSceneController($('viewport'), {
+    hoverEnabled: () => mode === 'edit' && tool === 'add',
+    onPick({ block, position }) {
+      if (mode !== 'edit') return;
+      if (tool === 'add') add(position);
+      if (tool === 'select') choose(block);
+      if (tool === 'erase' && block) erase(block.id);
+    },
+    onHover({ position }) {
+      if (mode !== 'edit' || tool !== 'add') return;
+      if (!position) return scene.preview(null);
+      const candidate = placement(position);
+      scene.preview(candidate, canPlace(model.blocks, candidate));
+    },
+    onModeChange(info) {
+      updateRenderUI(info);
+    },
+  });
+  window.__NANOSTUDIO_DIAGNOSTICS__ = () => scene?.diagnostics?.snapshot();
+
+  document.querySelectorAll('[data-render-mode]').forEach(option => {
+    option.addEventListener('click', () => {
+      scene?.setRequestedMode(option.dataset.renderMode);
+    }, { signal: events.signal });
+  });
+
+  $('copy-diagnostics').onclick = async () => {
+    const report = scene?.diagnostics?.formatReport({
+      pieceCount: shownModel().blocks.length,
+      mode,
+      sampleId: preview?.id ?? sampleId,
+    }) || '';
+    try {
+      await navigator.clipboard.writeText(report);
+      $('diagnostics-output').hidden = true;
+      announce('診断情報をコピーしました。');
+    } catch {
+      $('diagnostics-output').value = report;
+      $('diagnostics-output').hidden = false;
+      $('diagnostics-output').select();
+      announce('診断情報を選択しました。コピーして使えます。');
+    }
+  };
 
   document.querySelectorAll('[data-tool]').forEach(element => {
     element.addEventListener('click', () => {
@@ -716,6 +776,7 @@ export function mountStudio() {
     importRequest++;
     clearTimeout(syncTimer);
     events.abort();
+    delete window.__NANOSTUDIO_DIAGNOSTICS__;
     scene?.dispose();
     for (const id of ['samples', 'sample-filters', 'parts', 'part-groups', 'colors', 'moves']) $(id).replaceChildren();
   };

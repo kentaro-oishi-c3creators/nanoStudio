@@ -9,7 +9,13 @@ test('desktop WebGL editing, JSON round-trip and guide', async ({ page }) => {
   await expect(page.locator('#viewport canvas')).toBeVisible();
   await expect(page.locator('#scene-error')).toBeHidden();
   const canvas = page.locator('#viewport canvas');
-  expect(await canvas.evaluate(element => Boolean(element.getContext('webgl2')))).toBe(true);
+  const activeMode = await page.evaluate(() => window.__NANOSTUDIO_DIAGNOSTICS__?.().activeMode);
+  expect(['standard-3d', 'light-3d', 'compat-2d']).toContain(activeMode);
+  if (activeMode === 'compat-2d') {
+    expect(await canvas.evaluate(element => Boolean(element.getContext('2d')))).toBe(true);
+  } else {
+    expect(await canvas.evaluate(element => Boolean(element.getContext('webgl2')))).toBe(true);
+  }
   const bounds = await canvas.boundingBox();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
@@ -67,8 +73,8 @@ test('desktop WebGL editing, JSON round-trip and guide', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('small touch viewport has usable controls and opens samples and AI spec', async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test('small touch viewport has usable controls and opens samples and AI spec', async ({ browser, browserName }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: browserName !== 'webkit' });
   await page.goto('./studio/');
   await expect(page.locator('#count')).toHaveText('23');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -200,11 +206,11 @@ test('gallery preview preserves the draft across return and reload until explici
   await expect(name).toHaveValue('まほうの木');
 });
 
-test('a static sample image remains available when WebGL is unavailable', async ({ page }) => {
+test('a static sample image remains available when both WebGL and Canvas 2D are unavailable', async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(type, ...args) {
-      if (String(type).startsWith('webgl')) return null;
+      if (String(type).startsWith('webgl') || type === '2d') return null;
       return getContext.call(this, type, ...args);
     };
   });

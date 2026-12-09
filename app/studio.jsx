@@ -53,6 +53,7 @@ export default function Studio() {
             <button type="button" id="frame" title="全体を表示" aria-label="全体を表示">⌖</button>
           </div>
         </div>
+        <p id="render-notice" className="render-notice" role="status" hidden></p>
         <img id="fallback-preview" className="fallback-preview" alt="" hidden />
         <p id="scene-error" className="scene-error" hidden>このブラウザで3Dを表示できません。ピース一覧から編集したり、座標を指定して追加したりできます。</p>
       </section>
@@ -99,6 +100,21 @@ export default function Studio() {
           <p id="guide-warning" className="guide-warning" hidden></p>
           <details className="inventory"><summary>必要なピース</summary><ul id="inventory"></ul></details>
         </div>
+        <details className="display-settings" id="display-settings">
+          <summary>表示モード <span id="render-mode-badge" className="render-badge">標準3D</span></summary>
+          <div id="render-modes" className="render-modes" role="group" aria-label="描画モード">
+            <button type="button" data-render-mode="auto" aria-pressed="true">自動</button>
+            <button type="button" data-render-mode="standard" aria-pressed="false">標準3D</button>
+            <button type="button" data-render-mode="light" aria-pressed="false">軽量3D</button>
+            <button type="button" data-render-mode="compat" aria-pressed="false">互換立体</button>
+          </div>
+          <p id="render-status" className="render-status"></p>
+          <div className="diagnostics-actions">
+            <button type="button" id="copy-diagnostics">診断情報をコピー</button>
+            <small className="privacy-note">操作なしに外部へ送信されません</small>
+          </div>
+          <textarea id="diagnostics-output" className="diagnostics-output" rows="4" readOnly hidden aria-label="診断情報"></textarea>
+        </details>
         <div className="panel-footer"><p id="validation"></p><p id="announcement" role="status"></p></div>
       </aside>
     </div>

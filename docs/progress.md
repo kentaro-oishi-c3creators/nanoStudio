@@ -14,3 +14,10 @@
 
 - Next.jsへの移行と、GitHub ActionsでのPages向け静的ビルド。
 - 22種の汎用ピース、オリジナル大型作例3点、段ごとの組み立てガイド。大型作例は scripts/create-large-samples.mjs で再生成できる。
+
+## v0.7.0
+
+- 描画のクロスプラットフォーム対応と堅牢化（詳細は [cross-platform-rendering レビュー](reviews/2026-12-09-cross-platform-rendering.md)）。
+- 3段階描画（標準3D / 軽量3D / Canvas 2D 互換立体）＋最終静止画フォールバック、自動判定・復旧、表示モード手動切替、1クリック診断情報コピーを実装。
+- 600ピース超切替時のシャドウシェーダー未更新バグと、WebGL コンテキスト復旧直後の無描画バグを修正。
+- 特殊フラグなしの実 Chrome / Chromium / WebKit / ソフトウェア WebGL の自動テストおよび GitHub Actions（`ubuntu-latest` + `macos-latest`）を整備。
